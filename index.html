@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPD Media Networks — Business Document Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --navy:#0B2545;
+  --navy-2:#123568;
+  --navy-deep:#081b33;
+  --crimson:#B0122F;
+  --crimson-dark:#8a0e25;
+  --charcoal:#2B2B2E;
+  --muted:#6b7280;
+  --border:#d9dee6;
+  --bg:#eef1f6;
+  --paper:#ffffff;
+  --ok:#1a7d4f;
+  --radius:10px;
+  --shadow: 0 1px 2px rgba(11,37,69,.06), 0 8px 24px rgba(11,37,69,.08);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--charcoal);
+  min-height:100vh;
+}
+
+/* ============ APP SHELL ============ */
+.app{max-width:1280px;margin:0 auto;padding:18px 18px 60px;}
+
+.topbar{
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  background: linear-gradient(135deg, var(--navy-deep), var(--navy) 55%, var(--navy-2));
+  color:#fff; border-radius:14px; padding:16px 22px;
+  box-shadow: var(--shadow);
+}
+.logo-img{max-height:56px;max-width:170px;object-fit:contain;display:block;}
+.brand-text h1{margin:0;font-size:22px;letter-spacing:.3px;font-weight:700;}
+.brand-text p{margin:2px 0 0;font-size:12.5px;color:rgba(255,255,255,.78);}
+.topbar-actions{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.btn{
+  border:none;border-radius:8px;padding:9px 15px;font-size:13.5px;font-weight:600;
+  cursor:pointer;transition:.15s transform ease, .15s box-shadow ease; display:inline-flex;align-items:center;gap:6px;
+}
+.btn:active{transform:translateY(1px);}
+.btn-crimson{background:var(--crimson);color:#fff;}
+.btn-crimson:hover{background:var(--crimson-dark);}
+.btn-navy{background:#fff;color:var(--navy);}
+.btn-navy:hover{background:#eef1f6;}
+.btn-outline{background:transparent;border:1.5px solid rgba(255,255,255,.55);color:#fff;}
+.btn-outline:hover{background:rgba(255,255,255,.12);}
+.btn-ghost{background:#eef1f6;color:var(--navy);}
+.btn-ghost:hover{background:#e2e7f0;}
+.btn-sm{padding:6px 10px;font-size:12.5px;}
+input[type="file"]{display:none;}
+
+/* ============ TABS ============ */
+.tabs{display:flex;gap:8px;margin:20px 0 16px;flex-wrap:wrap;}
+.tab-btn{
+  background:#fff;border:1.5px solid var(--border);color:var(--navy);
+  padding:11px 18px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;
+  display:flex;align-items:center;gap:8px; box-shadow: 0 1px 2px rgba(11,37,69,.05);
+}
+.tab-btn.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+.tab-btn:hover:not(.active){background:#f3f6fb;}
+.tab-btn.settings-btn{margin-left:auto;}
+
+.tab-panel{display:none;}
+.tab-panel.active{display:block;animation:fadein .25s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+.workspace{display:grid;grid-template-columns: 380px 1fr;gap:20px;align-items:start;}
+@media (max-width:1000px){.workspace{grid-template-columns:1fr;}}
+
+.panel{
+  background:#fff;border-radius:14px;padding:18px;box-shadow:var(--shadow);
+  border:1px solid var(--border);
+}
+.panel h3{
+  margin:0 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--navy); border-bottom:2px solid var(--crimson); padding-bottom:8px;
+}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px;}
+.field input[type=text], .field input[type=number], .field input[type=email],
+.field input[type=tel], .field input[type=date], .field select, .field textarea{
+  width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:7px;
+  font-size:13.5px;color:var(--charcoal);background:#fbfcfe;font-family:inherit;
+}
+.field textarea{resize:vertical;min-height:60px;}
+.field input:focus, .field select:focus, .field textarea:focus{
+  outline:none;border-color:var(--navy-2); background:#fff;
+}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.check-row{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:6px;color:var(--charcoal);}
+.check-row input{width:16px;height:16px;accent-color:var(--crimson);flex-shrink:0;}
+.divider{height:1px;background:var(--border);margin:16px 0;}
+
+.toggle-wrap{display:flex;background:#eef1f6;border-radius:10px;padding:4px;margin-bottom:16px;}
+.toggle-wrap button{
+  flex:1;border:none;background:transparent;padding:9px 6px;border-radius:8px;
+  font-weight:700;font-size:13px;cursor:pointer;color:var(--muted);
+}
+.toggle-wrap button.active{background:var(--navy);color:#fff;}
+
+/* mini list editor (items / scope / phones / emails etc.) */
+.mini-list{display:flex;flex-direction:column;gap:8px;}
+.mini-item{
+  display:flex;gap:6px;align-items:center;background:#f8f9fc;border:1px solid var(--border);
+  border-radius:8px;padding:6px 8px;
+}
+.mini-item input{flex:1;border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:13px;}
+.icon-btn{
+  border:none;background:#fde8ea;color:var(--crimson-dark);border-radius:6px;
+  width:26px;height:26px;cursor:pointer;font-weight:700;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.icon-btn:hover{background:#fbd3d7;}
+.add-link{
+  background:none;border:1.5px dashed var(--navy-2);color:var(--navy-2);border-radius:8px;
+  padding:8px;font-size:13px;font-weight:700;cursor:pointer;width:100%;margin-top:6px;
+}
+.add-link:hover{background:#eef1f6;}
+
+/* ============ DOCUMENT PREVIEW (A4-ish) ============ */
+.preview-col{display:flex;flex-direction:column;gap:14px;}
+.preview-toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
+
+.sheet{
+  background:#fff; width:100%; max-width:794px; margin:0 auto;
+  padding:26px 30px; border-radius:6px; box-shadow:var(--shadow);
+  color:var(--charcoal); font-size:12.5px; line-height:1.45;
+  border:1px solid var(--border); position:relative; overflow:hidden;
+}
+.sheet-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:3px solid var(--navy);padding-bottom:10px;margin-bottom:14px;}
+.sheet-header .co-block{display:flex;gap:12px;align-items:center;}
+.co-name{font-size:18px;font-weight:800;color:var(--navy);margin:0;letter-spacing:.2px;}
+.co-tag{font-size:10.5px;color:var(--muted);margin:1px 0 0;}
+.co-meta{font-size:10px;color:var(--muted);margin-top:2px;}
+.doc-title-block{text-align:right;}
+.doc-title{font-size:17px;font-weight:800;color:var(--crimson);letter-spacing:1px;margin:0;}
+.doc-sub{font-size:10.5px;color:var(--muted);margin-top:3px;}
+
+.copy-tag{
+  position:absolute; top:14px; right:20px; background:var(--crimson); color:#fff;
+  font-size:9.5px; font-weight:700; letter-spacing:.6px; padding:3px 10px; border-radius:20px;
+  text-transform:uppercase; z-index:3;
+}
+
+.stamp{
+  position:absolute; top:44%; left:50%; transform:translate(-50%,-50%) rotate(-16deg);
+  font-size:50px; font-weight:900; letter-spacing:5px; opacity:.22; border:6px solid;
+  padding:6px 26px; border-radius:14px; pointer-events:none; z-index:2; white-space:nowrap;
+}
+.stamp.paid{color:var(--ok);border-color:var(--ok);}
+.stamp.unpaid{color:var(--crimson);border-color:var(--crimson);}
+
+.grid-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px;}
+.info-box{background:#f7f9fc;border:1px solid var(--border);border-radius:8px;padding:9px 12px;}
+.info-box h4{margin:0 0 5px;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--navy);}
+.info-box p{margin:1px 0;font-size:11.5px;}
+
+table.items-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:11px;}
+table.items-table th{
+  background:var(--navy);color:#fff;padding:6px 6px;text-align:left;font-size:10px;
+  text-transform:uppercase;letter-spacing:.3px;
+}
+table.items-table td{padding:6px 6px;border-bottom:1px solid var(--border);vertical-align:top;}
+table.items-table tr:nth-child(even) td{background:#f8f9fc;}
+.txt-right{text-align:right;}
+.txt-center{text-align:center;}
+
+.totals-wrap{display:flex;justify-content:flex-end;margin-top:6px;}
+.totals-table{width:260px;font-size:11.5px;}
+.totals-table tr td{padding:4px 4px;}
+.totals-table tr td:first-child{color:var(--muted);}
+.totals-table tr td:last-child{text-align:right;font-weight:600;}
+.totals-table tr.grand td{font-size:14px;font-weight:800;color:var(--crimson);border-top:2px solid var(--navy);padding-top:6px;}
+
+.pay-notes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;}
+.pay-box, .notes-box, .bank-box{background:#f7f9fc;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:11px;}
+.pay-box h4, .notes-box h4, .bank-box h4{margin:0 0 5px;font-size:10px;text-transform:uppercase;color:var(--navy);}
+.pay-chip{display:inline-block;background:#eaf3ee;color:var(--ok);border:1px solid #bfe3cd;border-radius:12px;padding:2px 9px;font-size:10px;margin:2px 4px 0 0;}
+
+.sheet-footer{margin-top:18px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:10px;color:var(--muted);gap:10px;flex-wrap:wrap;}
+.sig-line{margin-top:26px;text-align:right;font-size:11px;}
+.sig-line .line{display:inline-block;width:190px;border-top:1px solid var(--charcoal);margin-top:26px;padding-top:4px;}
+.auto-gen-note{margin-top:22px;text-align:right;font-size:10.5px;color:var(--muted);font-style:italic;}
+
+/* proposal specific */
+.prop-section{margin-bottom:14px;}
+.prop-section h3{
+  font-size:12.5px;color:#fff;background:var(--navy);display:inline-block;padding:4px 12px;border-radius:5px;
+  margin:0 0 8px;letter-spacing:.3px;
+}
+.prop-section p{margin:0 0 6px;font-size:11.5px;white-space:pre-wrap;}
+.prop-list{margin:0;padding-left:18px;font-size:11.5px;}
+.prop-list li{margin-bottom:3px;}
+.acceptance-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px;}
+.acceptance-box{font-size:11px;}
+.acceptance-box .line{border-top:1px solid var(--charcoal);margin-top:34px;padding-top:4px;display:flex;justify-content:space-between;}
+
+/* letterhead specific — table structure enables repeating header/footer on print */
+table.lh-table{width:100%;border-collapse:collapse;}
+table.lh-table > thead > tr > td, table.lh-table > tfoot > tr > td{padding:0;}
+table.lh-table > tbody > tr > td{padding:0;vertical-align:top;}
+.lh-header{
+  background:linear-gradient(120deg,var(--navy-deep),var(--navy));color:#fff;padding:16px 26px;
+  display:flex;justify-content:flex-start;align-items:center;gap:14px;
+}
+.lh-header .co-name{color:#fff;font-size:19px;}
+.lh-header .co-tag{color:rgba(255,255,255,.75);}
+.lh-crimson-bar{height:5px;background:var(--crimson);}
+.lh-body{padding:22px 30px;min-height:420px;font-size:13px;line-height:1.65;}
+.lh-body:focus{outline:none;}
+.lh-body ul, .lh-body ol{margin:0 0 10px 22px;}
+.lh-meta{font-size:11px;color:var(--muted);margin:0 0 14px;}
+.lh-footer{border-top:2px solid var(--navy);padding:8px 26px 12px;}
+.lh-footer .lh-contact-line{font-size:9.5px;color:var(--muted);text-align:center;margin-bottom:4px;}
+.lh-footer .lh-footnote{font-size:10.5px;color:var(--charcoal);text-align:center;min-height:16px;}
+.lh-footer .lh-footnote:focus{outline:none;}
+
+.toolbar{
+  display:flex;flex-wrap:wrap;gap:6px;background:#f3f5f9;border:1px solid var(--border);
+  border-radius:8px;padding:8px;margin-bottom:12px;align-items:center;
+}
+.toolbar button{
+  border:1px solid var(--border);background:#fff;border-radius:6px;width:32px;height:30px;
+  cursor:pointer;font-size:13px;color:var(--navy);font-weight:700;
+}
+.toolbar button:hover{background:#eef1f6;}
+.toolbar select{border:1px solid var(--border);border-radius:6px;padding:0 6px;height:30px;font-size:12.5px;}
+.toolbar .sep{width:1px;height:22px;background:var(--border);margin:0 4px;}
+
+.lh-vis-checks{display:flex;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:12px;}
+.lh-vis-checks label{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--navy);}
+.lh-vis-checks input{width:15px;height:15px;accent-color:var(--crimson);}
+
+/* Admin settings */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media (max-width:900px){.settings-grid{grid-template-columns:1fr;}}
+.logo-preview-row{display:flex;align-items:center;gap:16px;margin-bottom:10px;flex-wrap:wrap;}
+.logo-preview-row .logo-img{background:transparent;}
+.no-logo-hint{font-size:12px;color:var(--muted);font-style:italic;}
+.save-bar{display:flex;align-items:center;gap:12px;margin-top:8px;}
+.saved-indicator{font-size:12.5px;color:var(--ok);font-weight:700;opacity:0;transition:opacity .3s;}
+.saved-indicator.show{opacity:1;}
+
+/* ============ PRINT ============ */
+#printContainer{display:none;}
+@media print{
+  body *{visibility:hidden;}
+  #printContainer, #printContainer *{visibility:visible;}
+  #printContainer{display:block !important;position:absolute;left:0;top:0;width:100%;margin:0;padding:0;}
+  .print-sheet{
+    width:210mm; padding:14mm 14mm; margin:0 auto; position:relative;
+    page-break-after:always; box-shadow:none; border:none; overflow:visible;
+  }
+  .print-sheet:last-child{page-break-after:auto;}
+  .print-sheet.lh-print{padding:0;}
+  table.lh-table thead{display:table-header-group;}
+  table.lh-table tfoot{display:table-footer-group;}
+  @page{ size:A4; margin:8mm; }
+}
+
+footer.app-footer{text-align:center;color:var(--muted);font-size:11.5px;margin-top:30px;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ============ TOP BRAND BAR ============ -->
+  <div class="topbar">
+    <div id="topbarLogoWrap"></div>
+    <div class="brand-text">
+      <h1 id="topbarTitle">IPD Media Networks</h1>
+      <p id="topbarTagline">Media &middot; Tech Solutions &middot; IT Support &middot; Live Streaming &amp; Event Coverage</p>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-outline btn-sm" id="gotoSettingsBtn">⚙️ Admin Settings</button>
+    </div>
+  </div>
+
+  <!-- ============ TABS ============ -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="invoice">📄 Invoice &amp; Quotation Generator</button>
+    <button class="tab-btn" data-tab="proposal">📋 Business Proposal Builder</button>
+    <button class="tab-btn" data-tab="letterhead">✉️ Creative Letterhead Editor</button>
+    <button class="tab-btn settings-btn" data-tab="settings">⚙️ Admin Settings</button>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- ADMIN SETTINGS TAB                                                 -->
+  <!-- ================================================================= -->
+  <section class="tab-panel" id="tab-settings">
+    <div class="settings-grid">
+      <div class="panel">
+        <h3>Branding</h3>
+        <div class="field"><label>Application Title</label><input type="text" id="adminAppTitle" placeholder="e.g. IPD Media Networks"></div>
+        <div class="field"><label>Tagline / Subtitle</label><input type="text" id="adminTagline" placeholder="e.g. Media · Tech Solutions · IT Support · Live Streaming"></div>
+        <div class="field">
+          <label>Company Logo</label>
+          <div class="logo-preview-row" id="logoPreviewRow"></div>
+          <label class="btn btn-ghost btn-sm" for="adminLogoUpload">⬆ Upload Logo</label>
+          <input type="file" id="adminLogoUpload" accept="image/*">
+          <button class="btn btn-ghost btn-sm" id="adminClearLogoBtn">Remove Logo</button>
+        </div>
+
+        <div class="divider"></div>
+        <h3>GSTIN / Tax &amp; Address</h3>
+        <div class="field"><label>GSTIN / Tax ID</label><input type="text" id="adminGstin" placeholder="e.g. 33ABCDE1234F1Z5"></div>
+        <div class="field"><label>Office Address</label><textarea id="adminAddress" placeholder="Registered office / studio address"></textarea></div>
+      </div>
+
+      <div class="panel">
+        <h3>Contact Numbers</h3>
+        <div id="adminPhonesEditor" class="mini-list"></div>
+        <button class="add-link" id="addPhoneBtn">+ Add Phone Number</button>
+
+        <div class="divider"></div>
+        <h3>Email Addresses</h3>
+        <div id="adminEmailsEditor" class="mini-list"></div>
+        <button class="add-link" id="addEmailBtn">+ Add Email Address</button>
+
+        <div class="divider"></div>
+        <h3>Websites</h3>
+        <div id="adminWebsitesEditor" class="mini-list"></div>
+        <button class="add-link" id="addWebsiteBtn">+ Add Website</button>
+      </div>
+
+      <div class="panel">
+        <h3>Bank Account Details</h3>
+        <div class="row-2">
+          <div class="field"><label>Account Name</label><input type="text" id="adminBankAccName"></div>
+          <div class="field"><label>Account Number</label><input type="text" id="adminBankAccNo"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>IFSC Code</label><input type="text" id="adminBankIfsc"></div>
+          <div class="field"><label>Bank Name</label><input type="text" id="adminBankName"></div>
+        </div>
+        <div class="field"><label>Branch</label><input type="text" id="adminBankBranch"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Default Terms &amp; Conditions</h3>
+        <div class="field">
+          <textarea id="adminTerms" rows="6" placeholder="Default terms shown on invoices &amp; proposals unless overridden per document"></textarea>
+        </div>
+        <div class="save-bar">
+          <button class="btn btn-crimson" id="saveSettingsBtn">💾 Save Settings</button>
+          <button class="btn btn-ghost" id="resetSettingsBtn">Reset to Defaults</button>
+          <span class="saved-indicator" id="savedIndicator">✓ Saved</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================= -->
+  <!-- INVOICE / QUOTATION TAB                                            -->
+  <!-- ================================================================= -->
+  <section class="tab-panel active" id="tab-invoice">
+    <div class="workspace">
+      <!-- LEFT CONTROLS -->
+      <div class="panel">
+        <h3>Document Type</h3>
+        <div class="toggle-wrap">
+          <button id="typeInvoiceBtn" class="active">TAX INVOICE</button>
+          <button id="typeQuoteBtn">QUOTATION / ESTIMATE</button>
+        </div>
+
+        <h3>Document Info</h3>
+        <div class="row-2">
+          <div class="field"><label>Document No.</label><input type="text" id="invNumber" value="IPD-2026-001"></div>
+          <div class="field"><label>Date</label><input type="date" id="invDate"></div>
+        </div>
+        <div class="field"><label>Valid Till / Due Date</label><input type="date" id="invDueDate"></div>
+
+        <div class="field">
+          <label>Payment Status Stamp</label>
+          <select id="invPaymentStatus">
+            <option value="none">No Stamp</option>
+            <option value="paid">PAID</option>
+            <option value="unpaid">UNPAID</option>
+          </select>
+        </div>
+        <div class="check-row"><input type="checkbox" id="invAutoGen"><span>This is a computer-generated document. No physical signature required.</span></div>
+
+        <div class="divider"></div>
+        <h3>Client Details</h3>
+        <div class="field"><label>Client Name</label><input type="text" id="clName" placeholder="e.g. Rahul Verma"></div>
+        <div class="field"><label>Company</label><input type="text" id="clCompany" placeholder="Company name"></div>
+        <div class="field"><label>Address</label><textarea id="clAddress" placeholder="Billing / site address"></textarea></div>
+        <div class="row-2">
+          <div class="field"><label>Phone</label><input type="tel" id="clPhone" placeholder="+91 90000 00000"></div>
+          <div class="field"><label>Email</label><input type="email" id="clEmail" placeholder="client@email.com"></div>
+        </div>
+        <div class="field"><label>GST / Tax ID</label><input type="text" id="clGst" placeholder="GSTIN / Tax ID"></div>
+
+        <div class="divider"></div>
+        <h3>Payment Modes</h3>
+        <div class="check-row"><input type="checkbox" class="payMode" value="Bank Transfer" checked><span>Bank Transfer</span></div>
+        <div class="check-row"><input type="checkbox" class="payMode" value="UPI" checked><span>UPI</span></div>
+        <div class="check-row"><input type="checkbox" class="payMode" value="Google Pay"><span>GPay</span></div>
+        <div class="check-row"><input type="checkbox" class="payMode" value="Cheque"><span>Cheque</span></div>
+        <div class="check-row"><input type="checkbox" class="payMode" value="Cash"><span>Cash</span></div>
+        <div class="field"><label>Notes / Terms &amp; Conditions</label><textarea id="invNotes"></textarea></div>
+
+        <div class="divider"></div>
+        <h3>Print Copy Selector</h3>
+        <div class="check-row"><input type="checkbox" class="copySel" value="CLIENT COPY" checked><span>Client Copy</span></div>
+        <div class="check-row"><input type="checkbox" class="copySel" value="LOGISTICS COPY"><span>Logistics Copy</span></div>
+        <div class="check-row"><input type="checkbox" class="copySel" value="ACCOUNTS COPY"><span>Accounts Copy</span></div>
+      </div>
+
+      <!-- RIGHT: ITEMS + PREVIEW -->
+      <div class="preview-col">
+        <div class="panel">
+          <h3>Product / Service Items</h3>
+          <div id="itemsEditor" class="mini-list"></div>
+          <button class="add-link" id="addItemBtn">+ Add Item Row</button>
+        </div>
+
+        <div class="preview-toolbar">
+          <button class="btn btn-navy" id="invPrintBtn">🖨 Print / Download PDF</button>
+          <button class="btn btn-crimson" id="invImgBtn">🖼 Download as Image</button>
+        </div>
+
+        <div class="sheet" id="invoiceSheet"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================= -->
+  <!-- PROPOSAL TAB                                                       -->
+  <!-- ================================================================= -->
+  <section class="tab-panel" id="tab-proposal">
+    <div class="workspace">
+      <div class="panel">
+        <h3>Proposal Info</h3>
+        <div class="field"><label>Prepared For (Client / Organisation)</label><input type="text" id="propClient" placeholder="e.g. Sunrise Events Pvt Ltd"></div>
+        <div class="field"><label>Project Title</label><input type="text" id="propTitle" placeholder="e.g. Live Streaming &amp; IT Support for Annual Summit"></div>
+        <div class="row-2">
+          <div class="field"><label>Date</label><input type="date" id="propDate"></div>
+          <div class="field"><label>Prepared By</label><input type="text" id="propAuthor" placeholder="Team member name"></div>
+        </div>
+        <div class="check-row"><input type="checkbox" id="propAutoGen"><span>This is a computer-generated document. No physical signature required.</span></div>
+
+        <div class="divider"></div>
+        <h3>Project Overview</h3>
+        <div class="field"><textarea id="propOverview" rows="4">IPD Media Networks proposes a complete media, technology and live-streaming solution designed to deliver seamless coverage, robust IT infrastructure and professional broadcast quality for your event.</textarea></div>
+
+        <div class="divider"></div>
+        <h3>Scope of Work</h3>
+        <div id="scopeEditor" class="mini-list"></div>
+        <button class="add-link" id="addScopeBtn">+ Add Scope Item</button>
+
+        <div class="divider"></div>
+        <h3>Deliverables</h3>
+        <div id="deliverEditor" class="mini-list"></div>
+        <button class="add-link" id="addDeliverBtn">+ Add Deliverable</button>
+
+        <div class="divider"></div>
+        <h3>Pricing Breakdown</h3>
+        <div id="pricingEditor" class="mini-list"></div>
+        <button class="add-link" id="addPricingBtn">+ Add Pricing Line</button>
+      </div>
+
+      <div class="preview-col">
+        <div class="preview-toolbar">
+          <button class="btn btn-navy" id="propPrintBtn">🖨 Print / Download PDF</button>
+          <button class="btn btn-crimson" id="propImgBtn">🖼 Download as Image</button>
+        </div>
+        <div class="sheet" id="proposalSheet"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================= -->
+  <!-- LETTERHEAD TAB                                                     -->
+  <!-- ================================================================= -->
+  <section class="tab-panel" id="tab-letterhead">
+    <div class="workspace">
+      <div class="panel">
+        <h3>Letterhead Setup</h3>
+        <div class="field">
+          <label>Document Category (for export filename only)</label>
+          <select id="lhDocType">
+            <option>PRESS RELEASE</option>
+            <option>NEWS BULLETIN</option>
+            <option>OFFICIAL BUSINESS LETTER</option>
+            <option>MEMORANDUM</option>
+          </select>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Reference No.</label><input type="text" id="lhRef" value="IPD/LTR/2026/01"></div>
+          <div class="field"><label>Date</label><input type="date" id="lhDate"></div>
+        </div>
+        <div class="field"><label>Addressed To (optional)</label><input type="text" id="lhTo" placeholder="e.g. The Editor, Daily Herald"></div>
+        <div class="field"><label>Subject</label><input type="text" id="lhSubject" placeholder="Subject line of the letter"></div>
+
+        <div class="divider"></div>
+        <h3>Footer Contact Metadata</h3>
+        <div class="check-row"><input type="checkbox" id="lhShowPhone" checked><span>Show Phone Numbers</span></div>
+        <div class="check-row"><input type="checkbox" id="lhShowEmail" checked><span>Show Email</span></div>
+        <div class="check-row"><input type="checkbox" id="lhShowAddress" checked><span>Show Address</span></div>
+        <div class="check-row"><input type="checkbox" id="lhShowWebsite" checked><span>Show Website</span></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:6px;">Unticking an option instantly removes it from the letterhead footer, printed PDF, and exported image.</p>
+      </div>
+
+      <div class="preview-col">
+        <div class="preview-toolbar">
+          <button class="btn btn-navy" id="lhPrintBtn">🖨 Print / Download PDF</button>
+          <button class="btn btn-crimson" id="lhImgBtn">🖼 Download as Image</button>
+        </div>
+
+        <div class="toolbar" id="lhToolbar">
+          <button data-cmd="bold" title="Bold"><b>B</b></button>
+          <button data-cmd="italic" title="Italic"><i>I</i></button>
+          <button data-cmd="underline" title="Underline"><u>U</u></button>
+          <span class="sep"></span>
+          <button data-cmd="justifyLeft" title="Align Left">⯇</button>
+          <button data-cmd="justifyCenter" title="Align Center">≡</button>
+          <button data-cmd="justifyRight" title="Align Right">⯈</button>
+          <button data-cmd="justifyFull" title="Justify">☰</button>
+          <span class="sep"></span>
+          <button data-cmd="insertUnorderedList" title="Bullet List">•—</button>
+          <button data-cmd="insertOrderedList" title="Numbered List">1.</button>
+          <span class="sep"></span>
+          <select id="lhFontSize" title="Font Size">
+            <option value="2">Small</option>
+            <option value="3" selected>Normal</option>
+            <option value="4">Medium</option>
+            <option value="5">Large</option>
+            <option value="6">X-Large</option>
+          </select>
+        </div>
+
+        <div class="sheet" id="letterheadSheet" style="padding:0;">
+          <table class="lh-table">
+            <thead><tr><td>
+              <div class="lh-header" id="lhHeaderBlock"></div>
+              <div class="lh-crimson-bar"></div>
+            </td></tr></thead>
+            <tbody><tr><td>
+              <div style="padding:22px 30px 0;">
+                <p class="lh-meta" id="lhMetaLine"></p>
+              </div>
+              <div class="lh-body" contenteditable="true" id="lhBody">
+                <p><strong>Dear Sir/Madam,</strong></p>
+                <p>Begin typing your official communication here. Use the toolbar above to align text, apply bold or italic styling, or create bullet and numbered lists. This content flows naturally across multiple A4 pages, with the branded header and footer repeating on every page.</p>
+                <p style="margin-top:26px;">Warm regards,<br><strong id="lhSignName">IPD Media Networks</strong></p>
+              </div>
+            </td></tr></tbody>
+            <tfoot><tr><td>
+              <div class="lh-footer">
+                <p class="lh-contact-line" id="lhContactLine"></p>
+                <p class="lh-footnote" contenteditable="true" id="lhFootnote">Follow us for more updates &middot; IPD Media Networks</p>
+              </div>
+            </td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="app-footer">IPD Media Networks Document Generator &middot; All documents generated locally in your browser</footer>
+</div>
+
+<!-- Hidden print container, populated dynamically before window.print() -->
+<div id="printContainer"></div>
+
+<script>
+/* ============================================================
+   ADMIN SETTINGS — centralized company data + localStorage
+   ============================================================ */
+const ADMIN_KEY = 'ipd_admin_settings_v2';
+const defaultAdmin = {
+  appTitle:'IPD Media Networks',
+  tagline:'Media · Tech Solutions · IT Support · Live Streaming & Event Coverage',
+  logo:'',
+  phones:['+91 90000 00000'],
+  emails:['contact@ipdmedianetworks.com'],
+  websites:['www.ipdmedianetworks.com'],
+  gstin:'',
+  address:'',
+  bank:{accName:'', accNo:'', ifsc:'', bankName:'', branch:''},
+  terms:'Payment due within 7 days. Goods/services once delivered are non-refundable. Thank you for choosing IPD Media Networks.'
+};
+function loadAdmin(){
+  try{
+    const raw = localStorage.getItem(ADMIN_KEY);
+    if(!raw) return JSON.parse(JSON.stringify(defaultAdmin));
+    const parsed = JSON.parse(raw);
+    return Object.assign(JSON.parse(JSON.stringify(defaultAdmin)), parsed, {
+      bank: Object.assign({}, defaultAdmin.bank, parsed.bank||{})
+    });
+  }catch(e){ return JSON.parse(JSON.stringify(defaultAdmin)); }
+}
+let admin = loadAdmin();
+function persistAdmin(){
+  localStorage.setItem(ADMIN_KEY, JSON.stringify(admin));
+  const ind = document.getElementById('savedIndicator');
+  ind.classList.add('show');
+  clearTimeout(persistAdmin._t);
+  persistAdmin._t = setTimeout(()=>ind.classList.remove('show'), 1600);
+}
+
+/* ---- generic dynamic list editor (phones / emails / websites) ---- */
+function renderSimpleList(containerId, arr, onChange){
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML='';
+  arr.forEach((val, idx)=>{
+    const row = document.createElement('div');
+    row.className='mini-item';
+    row.innerHTML = `<input type="text" value="${val}"><button class="icon-btn">✕</button>`;
+    row.querySelector('input').addEventListener('input', e=>{ arr[idx]=e.target.value; onChange(); });
+    row.querySelector('.icon-btn').addEventListener('click', ()=>{
+      arr.splice(idx,1); renderSimpleList(containerId, arr, onChange); onChange();
+    });
+    wrap.appendChild(row);
+  });
+}
+function refreshAdminListEditors(){
+  renderSimpleList('adminPhonesEditor', admin.phones, ()=>{});
+  renderSimpleList('adminEmailsEditor', admin.emails, ()=>{});
+  renderSimpleList('adminWebsitesEditor', admin.websites, ()=>{});
+}
+document.getElementById('addPhoneBtn').addEventListener('click', ()=>{admin.phones.push(''); refreshAdminListEditors();});
+document.getElementById('addEmailBtn').addEventListener('click', ()=>{admin.emails.push(''); refreshAdminListEditors();});
+document.getElementById('addWebsiteBtn').addEventListener('click', ()=>{admin.websites.push(''); refreshAdminListEditors();});
+
+/* ---- populate settings form from admin object ---- */
+function fillAdminForm(){
+  document.getElementById('adminAppTitle').value = admin.appTitle;
+  document.getElementById('adminTagline').value = admin.tagline;
+  document.getElementById('adminGstin').value = admin.gstin;
+  document.getElementById('adminAddress').value = admin.address;
+  document.getElementById('adminBankAccName').value = admin.bank.accName;
+  document.getElementById('adminBankAccNo').value = admin.bank.accNo;
+  document.getElementById('adminBankIfsc').value = admin.bank.ifsc;
+  document.getElementById('adminBankName').value = admin.bank.bankName;
+  document.getElementById('adminBankBranch').value = admin.bank.branch;
+  document.getElementById('adminTerms').value = admin.terms;
+  refreshAdminListEditors();
+  renderLogoPreview();
+}
+function renderLogoPreview(){
+  const row = document.getElementById('logoPreviewRow');
+  row.innerHTML = admin.logo
+    ? `<img src="${admin.logo}" class="logo-img" alt="Logo preview">`
+    : `<span class="no-logo-hint">No logo uploaded — company name will display as text only.</span>`;
+}
+document.getElementById('adminLogoUpload').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{ admin.logo = ev.target.result; renderLogoPreview(); };
+  reader.readAsDataURL(file);
+});
+document.getElementById('adminClearLogoBtn').addEventListener('click', ()=>{ admin.logo=''; renderLogoPreview(); });
+
+/* ---- read form back into admin object, persist, and repaint every template ---- */
+function collectAdminFromForm(){
+  admin.appTitle = document.getElementById('adminAppTitle').value || defaultAdmin.appTitle;
+  admin.tagline = document.getElementById('adminTagline').value;
+  admin.gstin = document.getElementById('adminGstin').value;
+  admin.address = document.getElementById('adminAddress').value;
+  admin.bank.accName = document.getElementById('adminBankAccName').value;
+  admin.bank.accNo = document.getElementById('adminBankAccNo').value;
+  admin.bank.ifsc = document.getElementById('adminBankIfsc').value;
+  admin.bank.bankName = document.getElementById('adminBankName').value;
+  admin.bank.branch = document.getElementById('adminBankBranch').value;
+  admin.terms = document.getElementById('adminTerms').value;
+  admin.phones = admin.phones.filter(p=>p.trim()!=='');
+  admin.emails = admin.emails.filter(p=>p.trim()!=='');
+  admin.websites = admin.websites.filter(p=>p.trim()!=='');
+}
+function saveSettings(){
+  collectAdminFromForm();
+  persistAdmin();
+  applyAdminEverywhere();
+}
+document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+document.getElementById('resetSettingsBtn').addEventListener('click', ()=>{
+  if(confirm('Reset all Admin Settings to default values? This cannot be undone.')){
+    admin = JSON.parse(JSON.stringify(defaultAdmin));
+    localStorage.removeItem(ADMIN_KEY);
+    fillAdminForm();
+    applyAdminEverywhere();
+  }
+});
+
+/* ---- apply admin data to top bar + all templates ---- */
+function renderLogoTag(sizeClass){
+  return admin.logo ? `<img src="${admin.logo}" class="logo-img ${sizeClass||''}" alt="${admin.appTitle} logo">` : '';
+}
+function applyAdminEverywhere(){
+  document.getElementById('topbarTitle').textContent = admin.appTitle;
+  document.getElementById('topbarTagline').textContent = admin.tagline;
+  document.getElementById('topbarLogoWrap').innerHTML = renderLogoTag();
+  renderInvoice();
+  renderProposal();
+  renderLetterheadHeader();
+  renderLetterheadFooter();
+}
+
+document.getElementById('gotoSettingsBtn').addEventListener('click', ()=>{
+  document.querySelector('.tab-btn.settings-btn').click();
+});
+
+/* ============================================================
+   TAB SWITCHING
+   ============================================================ */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function money(n){
+  if(isNaN(n)) n = 0;
+  return '₹' + n.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function todayStr(){ return new Date().toISOString().split('T')[0]; }
+function fmtDate(d){
+  if(!d) return '—';
+  const dt = new Date(d+'T00:00:00');
+  if(isNaN(dt)) return d;
+  return dt.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
+}
+document.getElementById('invDate').value = todayStr();
+document.getElementById('propDate').value = todayStr();
+document.getElementById('lhDate').value = todayStr();
+
+/* ============================================================
+   INVOICE / QUOTATION MODULE
+   ============================================================ */
+let docType = 'INVOICE'; // or QUOTATION
+document.getElementById('typeInvoiceBtn').addEventListener('click', ()=>{
+  docType='INVOICE';
+  document.getElementById('typeInvoiceBtn').classList.add('active');
+  document.getElementById('typeQuoteBtn').classList.remove('active');
+  renderInvoice();
+});
+document.getElementById('typeQuoteBtn').addEventListener('click', ()=>{
+  docType='QUOTATION';
+  document.getElementById('typeQuoteBtn').classList.add('active');
+  document.getElementById('typeInvoiceBtn').classList.remove('active');
+  renderInvoice();
+});
+
+let itemIdCounter = 0;
+let items = [];
+function newItem(){
+  itemIdCounter++;
+  return {
+    id:itemIdCounter, name:'', desc:'', qty:1, rate:0,
+    discountType:'%', discountVal:0, taxPct:18
+  };
+}
+function addItemRow(prefill){
+  items.push(Object.assign(newItem(), prefill||{}));
+  renderItemsEditor();
+  renderInvoice();
+}
+function removeItemRow(id){
+  items = items.filter(it=>it.id!==id);
+  renderItemsEditor();
+  renderInvoice();
+}
+function renderItemsEditor(){
+  const wrap = document.getElementById('itemsEditor');
+  wrap.innerHTML = '';
+  items.forEach(it=>{
+    const row = document.createElement('div');
+    row.className='mini-item';
+    row.style.flexDirection='column';
+    row.style.alignItems='stretch';
+    row.innerHTML = `
+      <div style="display:flex;gap:6px;">
+        <input type="text" placeholder="Service / Product name" value="${it.name}" data-f="name" style="flex:2;">
+        <button class="icon-btn" title="Remove row">✕</button>
+      </div>
+      <input type="text" placeholder="Description" value="${it.desc}" data-f="desc" style="margin-top:6px;">
+      <div class="row-3" style="margin-top:6px;">
+        <div><label style="font-size:10.5px;color:var(--muted);">Qty</label><input type="number" min="0" value="${it.qty}" data-f="qty"></div>
+        <div><label style="font-size:10.5px;color:var(--muted);">Rate (₹)</label><input type="number" min="0" value="${it.rate}" data-f="rate"></div>
+        <div><label style="font-size:10.5px;color:var(--muted);">Tax %</label>
+          <select data-f="taxPct">
+            <option value="0" ${it.taxPct==0?'selected':''}>None</option>
+            <option value="5" ${it.taxPct==5?'selected':''}>GST 5%</option>
+            <option value="12" ${it.taxPct==12?'selected':''}>GST 12%</option>
+            <option value="18" ${it.taxPct==18?'selected':''}>GST 18%</option>
+            <option value="28" ${it.taxPct==28?'selected':''}>GST 28%</option>
+            <option value="9" ${it.taxPct==9?'selected':''}>CGST 9% + SGST 9%</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-2" style="margin-top:6px;">
+        <div><label style="font-size:10.5px;color:var(--muted);">Discount</label><input type="number" min="0" value="${it.discountVal}" data-f="discountVal"></div>
+        <div><label style="font-size:10.5px;color:var(--muted);">Discount Type</label>
+          <select data-f="discountType">
+            <option value="%" ${it.discountType==='%'?'selected':''}>Percentage (%)</option>
+            <option value="fixed" ${it.discountType==='fixed'?'selected':''}>Fixed (₹)</option>
+          </select>
+        </div>
+      </div>
+    `;
+    row.querySelectorAll('[data-f]').forEach(inp=>{
+      inp.addEventListener('input', ()=>{
+        const f = inp.dataset.f;
+        it[f] = (f==='name'||f==='desc'||f==='discountType') ? inp.value : parseFloat(inp.value)||0;
+        if(f==='taxPct') it.taxPct = parseFloat(inp.value)||0;
+        renderInvoice();
+      });
+    });
+    row.querySelector('.icon-btn').addEventListener('click', ()=>removeItemRow(it.id));
+    wrap.appendChild(row);
+  });
+}
+document.getElementById('addItemBtn').addEventListener('click', ()=>addItemRow());
+
+function calcLine(it){
+  const lineSub = (it.qty||0) * (it.rate||0);
+  let discAmt = it.discountType==='%' ? lineSub * (it.discountVal||0)/100 : (it.discountVal||0);
+  if(discAmt > lineSub) discAmt = lineSub;
+  const taxable = lineSub - discAmt;
+  const taxAmt = taxable * (it.taxPct||0)/100;
+  const total = taxable + taxAmt;
+  return {lineSub, discAmt, taxable, taxAmt, total};
+}
+
+function contactMetaLine(){
+  const parts = [];
+  if(admin.phones.length) parts.push('Ph: '+admin.phones.join(', '));
+  if(admin.emails.length) parts.push('Email: '+admin.emails.join(', '));
+  if(admin.websites.length) parts.push('Web: '+admin.websites.join(', '));
+  return parts.join(' &middot; ');
+}
+
+function signatureBlockHTML(autoGenChecked, label){
+  if(autoGenChecked){
+    return `<p class="auto-gen-note">This is a computer-generated document. No physical signature required.</p>`;
+  }
+  return `<div class="sig-line"><span class="line">${label}</span></div>`;
+}
+
+function buildInvoiceHTML(copyTag){
+  const num = document.getElementById('invNumber').value || '—';
+  const date = document.getElementById('invDate').value;
+  const due = document.getElementById('invDueDate').value;
+  const clName = document.getElementById('clName').value || 'Client Name';
+  const clCompany = document.getElementById('clCompany').value;
+  const clAddress = document.getElementById('clAddress').value;
+  const clPhone = document.getElementById('clPhone').value;
+  const clEmail = document.getElementById('clEmail').value;
+  const clGst = document.getElementById('clGst').value;
+  const notes = document.getElementById('invNotes').value || admin.terms;
+  const payModes = Array.from(document.querySelectorAll('.payMode:checked')).map(c=>c.value);
+  const payStatus = document.getElementById('invPaymentStatus').value;
+  const autoGen = document.getElementById('invAutoGen').checked;
+
+  let subtotal=0, discTotal=0, taxTotal=0, grand=0;
+  const rows = items.map(it=>{
+    const c = calcLine(it);
+    subtotal += c.lineSub; discTotal += c.discAmt; taxTotal += c.taxAmt; grand += c.total;
+    return `<tr>
+      <td>${it.name||'—'}${it.desc?`<br><span style="color:var(--muted);font-size:10px;">${it.desc}</span>`:''}</td>
+      <td class="txt-center">${it.qty}</td>
+      <td class="txt-right">${money(it.rate)}</td>
+      <td class="txt-right">${it.discountType==='%' ? (it.discountVal||0)+'%' : money(it.discountVal||0)}</td>
+      <td class="txt-right">${it.taxPct}%</td>
+      <td class="txt-right"><strong>${money(c.total)}</strong></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="6" class="txt-center" style="color:var(--muted);padding:14px;">No items added yet</td></tr>`;
+
+  const bankRows = (admin.bank.accNo || admin.bank.accName) ? `
+    <div class="bank-box">
+      <h4>Bank Details</h4>
+      ${admin.bank.accName?`<p>A/C Name: ${admin.bank.accName}</p>`:''}
+      ${admin.bank.accNo?`<p>A/C No: ${admin.bank.accNo}</p>`:''}
+      ${admin.bank.ifsc?`<p>IFSC: ${admin.bank.ifsc}</p>`:''}
+      ${admin.bank.bankName?`<p>${admin.bank.bankName}${admin.bank.branch?', '+admin.bank.branch:''}</p>`:''}
+    </div>` : '';
+
+  return `
+  <div style="position:relative;">
+    ${copyTag ? `<div class="copy-tag">${copyTag}</div>` : ''}
+    ${payStatus!=='none' ? `<div class="stamp ${payStatus}">${payStatus.toUpperCase()}</div>` : ''}
+    <div class="sheet-header">
+      <div class="co-block">
+        ${renderLogoTag()}
+        <div>
+          <p class="co-name">${admin.appTitle}</p>
+          <p class="co-tag">${admin.tagline}</p>
+          ${admin.gstin?`<p class="co-meta">GSTIN: ${admin.gstin}</p>`:''}
+        </div>
+      </div>
+      <div class="doc-title-block">
+        <p class="doc-title">${docType==='INVOICE' ? 'TAX INVOICE' : 'QUOTATION / ESTIMATE'}</p>
+        <p class="doc-sub">No: ${num}</p>
+        <p class="doc-sub">Date: ${fmtDate(date)}</p>
+        ${due ? `<p class="doc-sub">${docType==='INVOICE'?'Due':'Valid Till'}: ${fmtDate(due)}</p>` : ''}
+      </div>
+    </div>
+
+    <div class="grid-2col">
+      <div class="info-box">
+        <h4>Billed To</h4>
+        <p><strong>${clName}</strong></p>
+        ${clCompany?`<p>${clCompany}</p>`:''}
+        ${clAddress?`<p>${clAddress.replace(/\n/g,'<br>')}</p>`:''}
+        ${clPhone?`<p>Ph: ${clPhone}</p>`:''}
+        ${clEmail?`<p>Email: ${clEmail}</p>`:''}
+        ${clGst?`<p>GST/Tax ID: ${clGst}</p>`:''}
+      </div>
+      <div class="info-box">
+        <h4>From</h4>
+        <p><strong>${admin.appTitle}</strong></p>
+        ${admin.address?`<p>${admin.address.replace(/\n/g,'<br>')}</p>`:''}
+        ${admin.phones.length?`<p>Ph: ${admin.phones.join(', ')}</p>`:''}
+        ${admin.emails.length?`<p>Email: ${admin.emails.join(', ')}</p>`:''}
+        ${admin.websites.length?`<p>Web: ${admin.websites.join(', ')}</p>`:''}
+      </div>
+    </div>
+
+    <table class="items-table">
+      <thead><tr>
+        <th style="width:32%;">Service / Product</th>
+        <th class="txt-center">Qty</th>
+        <th class="txt-right">Rate</th>
+        <th class="txt-right">Discount</th>
+        <th class="txt-right">Tax</th>
+        <th class="txt-right">Amount</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+
+    <div class="totals-wrap">
+      <table class="totals-table">
+        <tr><td>Subtotal</td><td>${money(subtotal)}</td></tr>
+        <tr><td>Total Discount</td><td>- ${money(discTotal)}</td></tr>
+        <tr><td>Total Tax</td><td>+ ${money(taxTotal)}</td></tr>
+        <tr class="grand"><td>Grand Total</td><td>${money(grand)}</td></tr>
+      </table>
+    </div>
+
+    <div class="pay-notes">
+      <div class="pay-box">
+        <h4>Accepted Payment Modes</h4>
+        ${payModes.length ? payModes.map(p=>`<span class="pay-chip">${p}</span>`).join('') : '<span style="color:var(--muted);">Not specified</span>'}
+      </div>
+      <div class="notes-box">
+        <h4>Notes / Terms</h4>
+        <p>${(notes||'').replace(/\n/g,'<br>')}</p>
+      </div>
+    </div>
+    ${bankRows}
+
+    ${signatureBlockHTML(autoGen, 'Authorised Signatory — '+admin.appTitle)}
+
+    <div class="sheet-footer">
+      <span>${admin.appTitle} &middot; Thank you for your business</span>
+      <span>Generated on ${fmtDate(todayStr())}</span>
+    </div>
+  </div>`;
+}
+
+function renderInvoice(){
+  document.getElementById('invoiceSheet').innerHTML = buildInvoiceHTML(null);
+}
+
+// seed with two sample rows
+addItemRow({name:'Live Event Streaming Package', desc:'Multi-camera live stream, 4hrs', qty:1, rate:25000, discountVal:5, taxPct:18});
+addItemRow({name:'IT Support (On-site)', desc:'Technical crew & equipment setup', qty:1, rate:8000, discountVal:0, taxPct:18});
+
+/* ============================================================
+   PROPOSAL MODULE
+   ============================================================ */
+let scopeItems = ['Pre-event technical planning & site survey', 'Multi-camera live stream setup & broadcast', 'On-site IT support & network configuration'];
+let deliverItems = ['Full live stream recording (HD)', 'Edited highlight reel', 'Post-event technical report'];
+let pricingItems = [{label:'Live Streaming & Coverage', amount:25000}, {label:'IT Support & Equipment', amount:8000}];
+
+function renderMiniList(containerId, arr, type){
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML='';
+  arr.forEach((val, idx)=>{
+    const row = document.createElement('div');
+    row.className='mini-item';
+    if(type==='pricing'){
+      row.innerHTML = `
+        <input type="text" value="${val.label}" placeholder="Line item" data-idx="${idx}" data-f="label" style="flex:2;">
+        <input type="number" value="${val.amount}" placeholder="Amount" data-idx="${idx}" data-f="amount" style="width:100px;flex:none;">
+        <button class="icon-btn">✕</button>`;
+    } else {
+      row.innerHTML = `<input type="text" value="${val}" data-idx="${idx}"><button class="icon-btn">✕</button>`;
+    }
+    row.querySelectorAll('input').forEach(inp=>{
+      inp.addEventListener('input', ()=>{
+        if(type==='pricing'){
+          arr[idx][inp.dataset.f] = inp.dataset.f==='amount' ? (parseFloat(inp.value)||0) : inp.value;
+        } else {
+          arr[idx] = inp.value;
+        }
+        renderProposal();
+      });
+    });
+    row.querySelector('.icon-btn').addEventListener('click', ()=>{
+      arr.splice(idx,1);
+      renderMiniList(containerId, arr, type);
+      renderProposal();
+    });
+    wrap.appendChild(row);
+  });
+}
+function refreshProposalEditors(){
+  renderMiniList('scopeEditor', scopeItems, 'text');
+  renderMiniList('deliverEditor', deliverItems, 'text');
+  renderMiniList('pricingEditor', pricingItems, 'pricing');
+}
+document.getElementById('addScopeBtn').addEventListener('click', ()=>{scopeItems.push('New scope item'); refreshProposalEditors(); renderProposal();});
+document.getElementById('addDeliverBtn').addEventListener('click', ()=>{deliverItems.push('New deliverable'); refreshProposalEditors(); renderProposal();});
+document.getElementById('addPricingBtn').addEventListener('click', ()=>{pricingItems.push({label:'New line item', amount:0}); refreshProposalEditors(); renderProposal();});
+
+['propClient','propTitle','propDate','propAuthor','propOverview','propAutoGen'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', renderProposal);
+});
+
+function buildProposalHTML(){
+  const client = document.getElementById('propClient').value || 'Prospective Client';
+  const title = document.getElementById('propTitle').value || 'Media, Tech & Live Streaming Proposal';
+  const date = document.getElementById('propDate').value;
+  const author = document.getElementById('propAuthor').value || admin.appTitle+' Team';
+  const overview = document.getElementById('propOverview').value;
+  const autoGen = document.getElementById('propAutoGen').checked;
+  const pricingTotal = pricingItems.reduce((s,p)=>s+(p.amount||0),0);
+
+  const acceptanceBlock = autoGen
+    ? `<p class="auto-gen-note" style="text-align:left;margin-top:14px;">This is a computer-generated document. No physical signature required.</p>`
+    : `<div class="acceptance-grid">
+         <div class="acceptance-box"><div class="line"><span>Client Signature</span><span>Date</span></div></div>
+         <div class="acceptance-box"><div class="line"><span>${admin.appTitle}</span><span>Date</span></div></div>
+       </div>`;
+
+  return `
+  <div class="sheet-header">
+    <div class="co-block">
+      ${renderLogoTag()}
+      <div>
+        <p class="co-name">${admin.appTitle}</p>
+        <p class="co-tag">${admin.tagline}</p>
+      </div>
+    </div>
+    <div class="doc-title-block">
+      <p class="doc-title">BUSINESS PROPOSAL</p>
+      <p class="doc-sub">Date: ${fmtDate(date)}</p>
+      <p class="doc-sub">Prepared by: ${author}</p>
+    </div>
+  </div>
+
+  <div class="grid-2col">
+    <div class="info-box"><h4>Prepared For</h4><p><strong>${client}</strong></p></div>
+    <div class="info-box"><h4>Project Title</h4><p><strong>${title}</strong></p></div>
+  </div>
+
+  <div class="prop-section">
+    <h3>Project Overview</h3>
+    <p>${overview}</p>
+  </div>
+
+  <div class="prop-section">
+    <h3>Scope of Work</h3>
+    <ul class="prop-list">${scopeItems.map(s=>`<li>${s}</li>`).join('')}</ul>
+  </div>
+
+  <div class="prop-section">
+    <h3>Deliverables</h3>
+    <ul class="prop-list">${deliverItems.map(d=>`<li>${d}</li>`).join('')}</ul>
+  </div>
+
+  <div class="prop-section">
+    <h3>Pricing Breakdown</h3>
+    <table class="items-table">
+      <thead><tr><th>Item</th><th class="txt-right">Amount</th></tr></thead>
+      <tbody>
+        ${pricingItems.map(p=>`<tr><td>${p.label}</td><td class="txt-right">${money(p.amount)}</td></tr>`).join('')}
+      </tbody>
+    </table>
+    <div class="totals-wrap">
+      <table class="totals-table">
+        <tr class="grand"><td>Total Estimated Cost</td><td>${money(pricingTotal)}</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="prop-section">
+    <h3>Acceptance</h3>
+    <p style="font-size:11px;color:var(--muted);">By signing below, both parties agree to the scope, deliverables and pricing outlined in this proposal.</p>
+    ${acceptanceBlock}
+  </div>
+
+  <div class="sheet-footer">
+    <span>${admin.appTitle} &middot; Confidential Proposal</span>
+    <span>Generated on ${fmtDate(todayStr())}</span>
+  </div>`;
+}
+function renderProposal(){
+  document.getElementById('proposalSheet').innerHTML = buildProposalHTML();
+}
+refreshProposalEditors();
+
+/* ============================================================
+   LETTERHEAD MODULE
+   ============================================================ */
+function renderLetterheadHeader(){
+  document.getElementById('lhHeaderBlock').innerHTML = `
+    ${renderLogoTag()}
+    <div>
+      <p class="co-name">${admin.appTitle}</p>
+      <p class="co-tag">${admin.tagline}</p>
+    </div>`;
+  document.getElementById('lhSignName').textContent = admin.appTitle;
+}
+function renderLetterheadFooter(){
+  const parts = [];
+  if(document.getElementById('lhShowAddress').checked && admin.address) parts.push(admin.address.replace(/\n/g,', '));
+  if(document.getElementById('lhShowPhone').checked && admin.phones.length) parts.push('Ph: '+admin.phones.join(', '));
+  if(document.getElementById('lhShowEmail').checked && admin.emails.length) parts.push('Email: '+admin.emails.join(', '));
+  if(document.getElementById('lhShowWebsite').checked && admin.websites.length) parts.push('Web: '+admin.websites.join(', '));
+  document.getElementById('lhContactLine').innerHTML = parts.join(' &nbsp;|&nbsp; ');
+}
+['lhShowPhone','lhShowEmail','lhShowAddress','lhShowWebsite'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', renderLetterheadFooter);
+});
+
+function refreshLhMeta(){
+  const ref = document.getElementById('lhRef').value;
+  const date = document.getElementById('lhDate').value;
+  const to = document.getElementById('lhTo').value;
+  const subject = document.getElementById('lhSubject').value;
+  let meta = `Ref: ${ref||'—'} &nbsp;|&nbsp; Date: ${fmtDate(date)}`;
+  if(to) meta += `<br>To: ${to}`;
+  if(subject) meta += `<br><strong>Subject: ${subject}</strong>`;
+  document.getElementById('lhMetaLine').innerHTML = meta;
+}
+['lhRef','lhDate','lhTo','lhSubject'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', refreshLhMeta);
+});
+
+document.querySelectorAll('#lhToolbar button[data-cmd]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.getElementById('lhBody').focus();
+    document.execCommand(btn.dataset.cmd, false, null);
+  });
+});
+document.getElementById('lhFontSize').addEventListener('change', function(){
+  document.getElementById('lhBody').focus();
+  document.execCommand('fontSize', false, this.value);
+});
+
+/* ============================================================
+   PRINT (PDF via window.print) — shared across all tabs
+   ============================================================ */
+function printHTML(sheetsHTMLArray){
+  const container = document.getElementById('printContainer');
+  container.innerHTML = sheetsHTMLArray.map(html=>`<div class="print-sheet sheet">${html}</div>`).join('');
+  window.print();
+}
+
+document.getElementById('invPrintBtn').addEventListener('click', ()=>{
+  const copies = Array.from(document.querySelectorAll('.copySel:checked')).map(c=>c.value);
+  const tags = copies.length ? copies : ['CLIENT COPY'];
+  const sheets = tags.map(tag=>buildInvoiceHTML(tag));
+  printHTML(sheets);
+});
+document.getElementById('propPrintBtn').addEventListener('click', ()=>{
+  printHTML([buildProposalHTML()]);
+});
+document.getElementById('lhPrintBtn').addEventListener('click', ()=>{
+  const lhContent = document.getElementById('letterheadSheet').innerHTML;
+  const container = document.getElementById('printContainer');
+  container.innerHTML = `<div class="print-sheet lh-print">${lhContent}</div>`;
+  window.print();
+});
+
+/* ============================================================
+   IMAGE EXPORT (PNG) via html2canvas
+   ============================================================ */
+function exportImage(el, filename){
+  html2canvas(el, {scale:2, backgroundColor:'#ffffff', useCORS:true}).then(canvas=>{
+    const link = document.createElement('a');
+    link.download = filename + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+document.getElementById('invImgBtn').addEventListener('click', ()=>{
+  exportImage(document.getElementById('invoiceSheet'), 'IPD_Invoice_'+ (document.getElementById('invNumber').value||'doc'));
+});
+document.getElementById('propImgBtn').addEventListener('click', ()=>{
+  exportImage(document.getElementById('proposalSheet'), 'IPD_Proposal_'+todayStr());
+});
+document.getElementById('lhImgBtn').addEventListener('click', ()=>{
+  const cat = document.getElementById('lhDocType').value.replace(/\s+/g,'');
+  exportImage(document.getElementById('letterheadSheet'), 'IPD_'+cat+'_'+todayStr());
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+['clName','clCompany','clAddress','clPhone','clEmail','clGst','invNumber','invDate','invDueDate','invNotes','invPaymentStatus','invAutoGen'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', renderInvoice);
+  document.getElementById(id).addEventListener('change', renderInvoice);
+});
+document.querySelectorAll('.payMode, .copySel').forEach(c=>c.addEventListener('change', renderInvoice));
+
+fillAdminForm();
+document.getElementById('invNotes').value = admin.terms;
+applyAdminEverywhere();
+refreshLhMeta();
+renderLetterheadFooter();
+renderInvoice();
+renderProposal();
+</script>
+</body>
+</html>
