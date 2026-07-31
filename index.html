@@ -206,22 +206,26 @@ table.items-table tr:nth-child(even) td{background:#f8f9fc;}
 .acceptance-box{font-size:11px;}
 .acceptance-box .line{border-top:1px solid var(--charcoal);margin-top:34px;padding-top:4px;display:flex;justify-content:space-between;}
 
-/* letterhead specific — table structure enables repeating header/footer on print */
-table.lh-table{width:100%;border-collapse:collapse;}
-table.lh-table > thead > tr > td, table.lh-table > tfoot > tr > td{padding:0;}
-table.lh-table > tbody > tr > td{padding:0;vertical-align:top;}
-.lh-header{
-  background:linear-gradient(120deg,var(--navy-deep),var(--navy));color:#fff;padding:16px 26px;
-  display:flex;justify-content:flex-start;align-items:center;gap:14px;
+/* letterhead specific — flexbox column keeps footer bottom-anchored on the A4 page */
+.letterhead-frame{
+  display:flex; flex-direction:column; justify-content:space-between;
+  min-height:297mm; background:#fff; border-radius:6px; overflow:hidden;
 }
-.lh-header .co-name{color:#fff;font-size:19px;}
-.lh-header .co-tag{color:rgba(255,255,255,.75);}
-.lh-crimson-bar{height:5px;background:var(--crimson);}
-.lh-body{padding:22px 30px;min-height:420px;font-size:13px;line-height:1.65;}
+.lh-header{
+  background:#ffffff; color:var(--charcoal); padding:20px 28px;
+  display:flex; justify-content:flex-start; align-items:center; gap:16px; flex:0 0 auto;
+}
+.lh-header .co-name{color:var(--navy);font-size:20px;}
+.lh-header .co-tag{color:var(--muted);}
+.lh-header .co-reg{font-size:10px;color:var(--muted);margin-top:2px;}
+.lh-divider-navy{height:3px;background:var(--navy);flex:0 0 auto;}
+.lh-divider-crimson{height:1px;background:var(--crimson);flex:0 0 auto;}
+.lh-meta-wrap{padding:14px 30px 0;flex:0 0 auto;}
+.lh-body{padding:10px 30px 20px;flex:1 1 auto;font-size:13px;line-height:1.65;}
 .lh-body:focus{outline:none;}
 .lh-body ul, .lh-body ol{margin:0 0 10px 22px;}
 .lh-meta{font-size:11px;color:var(--muted);margin:0 0 14px;}
-.lh-footer{border-top:2px solid var(--navy);padding:8px 26px 12px;}
+.lh-footer{border-top:1px solid var(--border);padding:10px 28px 14px;flex:0 0 auto;margin-top:auto;}
 .lh-footer .lh-contact-line{font-size:9.5px;color:var(--muted);text-align:center;margin-bottom:4px;}
 .lh-footer .lh-footnote{font-size:10.5px;color:var(--charcoal);text-align:center;min-height:16px;}
 .lh-footer .lh-footnote:focus{outline:none;}
@@ -263,9 +267,12 @@ table.lh-table > tbody > tr > td{padding:0;vertical-align:top;}
     page-break-after:always; box-shadow:none; border:none; overflow:visible;
   }
   .print-sheet:last-child{page-break-after:auto;}
-  .print-sheet.lh-print{padding:0;}
-  table.lh-table thead{display:table-header-group;}
-  table.lh-table tfoot{display:table-footer-group;}
+  .print-sheet.lh-print{padding:0; width:210mm; min-height:297mm;}
+  .print-sheet.lh-print .letterhead-frame{
+    min-height:calc(297mm - 16mm); height:calc(297mm - 16mm);
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .print-sheet.lh-print .lh-footer{margin-top:auto;}
   @page{ size:A4; margin:8mm; }
 }
 
@@ -315,6 +322,7 @@ footer.app-footer{text-align:center;color:var(--muted);font-size:11.5px;margin-t
         <div class="divider"></div>
         <h3>GSTIN / Tax &amp; Address</h3>
         <div class="field"><label>GSTIN / Tax ID</label><input type="text" id="adminGstin" placeholder="e.g. 33ABCDE1234F1Z5"></div>
+        <div class="field"><label>Company Registration Number / MSME No.</label><input type="text" id="adminRegNo" placeholder="e.g. Reg. No: UDYAM-TN-XX-XXXXXXX"></div>
         <div class="field"><label>Office Address</label><textarea id="adminAddress" placeholder="Registered office / studio address"></textarea></div>
       </div>
 
@@ -507,9 +515,10 @@ footer.app-footer{text-align:center;color:var(--muted);font-size:11.5px;margin-t
         <div class="divider"></div>
         <h3>Footer Contact Metadata</h3>
         <div class="check-row"><input type="checkbox" id="lhShowPhone" checked><span>Show Phone Numbers</span></div>
-        <div class="check-row"><input type="checkbox" id="lhShowEmail" checked><span>Show Email</span></div>
-        <div class="check-row"><input type="checkbox" id="lhShowAddress" checked><span>Show Address</span></div>
+        <div class="check-row"><input type="checkbox" id="lhShowEmail" checked><span>Show Email Address</span></div>
+        <div class="check-row"><input type="checkbox" id="lhShowAddress" checked><span>Show Office Address</span></div>
         <div class="check-row"><input type="checkbox" id="lhShowWebsite" checked><span>Show Website</span></div>
+        <div class="check-row"><input type="checkbox" id="lhShowSocial" checked><span>Show Social Handle</span></div>
         <p style="font-size:12px;color:var(--muted);margin-top:6px;">Unticking an option instantly removes it from the letterhead footer, printed PDF, and exported image.</p>
       </div>
 
@@ -542,28 +551,25 @@ footer.app-footer{text-align:center;color:var(--muted);font-size:11.5px;margin-t
         </div>
 
         <div class="sheet" id="letterheadSheet" style="padding:0;">
-          <table class="lh-table">
-            <thead><tr><td>
-              <div class="lh-header" id="lhHeaderBlock"></div>
-              <div class="lh-crimson-bar"></div>
-            </td></tr></thead>
-            <tbody><tr><td>
-              <div style="padding:22px 30px 0;">
-                <p class="lh-meta" id="lhMetaLine"></p>
-              </div>
-              <div class="lh-body" contenteditable="true" id="lhBody">
-                <p><strong>Dear Sir/Madam,</strong></p>
-                <p>Begin typing your official communication here. Use the toolbar above to align text, apply bold or italic styling, or create bullet and numbered lists. This content flows naturally across multiple A4 pages, with the branded header and footer repeating on every page.</p>
-                <p style="margin-top:26px;">Warm regards,<br><strong id="lhSignName">IPD Media Networks</strong></p>
-              </div>
-            </td></tr></tbody>
-            <tfoot><tr><td>
-              <div class="lh-footer">
-                <p class="lh-contact-line" id="lhContactLine"></p>
-                <p class="lh-footnote" contenteditable="true" id="lhFootnote">Follow us for more updates &middot; IPD Media Networks</p>
-              </div>
-            </td></tr></tfoot>
-          </table>
+          <div class="letterhead-frame" id="lhFrame">
+            <div class="lh-header" id="lhHeaderBlock"></div>
+            <div class="lh-divider-navy"></div>
+            <div class="lh-divider-crimson"></div>
+
+            <div class="lh-meta-wrap">
+              <p class="lh-meta" id="lhMetaLine"></p>
+            </div>
+            <div class="lh-body" contenteditable="true" id="lhBody">
+              <p><strong>Dear Sir/Madam,</strong></p>
+              <p>Begin typing your official communication here. Use the toolbar above to align text, apply bold or italic styling, or create bullet and numbered lists. This content flows naturally onto the letterhead, with the footer always anchored to the bottom of the page.</p>
+              <p style="margin-top:26px;">Warm regards,<br><strong id="lhSignName">IPD Media Networks</strong></p>
+            </div>
+
+            <div class="lh-footer">
+              <p class="lh-contact-line" id="lhContactLine"></p>
+              <p class="lh-footnote" contenteditable="true" id="lhFootnote">Follow us for more updates: IPD Media Networks</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -588,6 +594,7 @@ const defaultAdmin = {
   emails:['contact@ipdmedianetworks.com'],
   websites:['www.ipdmedianetworks.com'],
   gstin:'',
+  regNo:'',
   address:'',
   bank:{accName:'', accNo:'', ifsc:'', bankName:'', branch:''},
   terms:'Payment due within 7 days. Goods/services once delivered are non-refundable. Thank you for choosing IPD Media Networks.'
@@ -640,6 +647,7 @@ function fillAdminForm(){
   document.getElementById('adminAppTitle').value = admin.appTitle;
   document.getElementById('adminTagline').value = admin.tagline;
   document.getElementById('adminGstin').value = admin.gstin;
+  document.getElementById('adminRegNo').value = admin.regNo;
   document.getElementById('adminAddress').value = admin.address;
   document.getElementById('adminBankAccName').value = admin.bank.accName;
   document.getElementById('adminBankAccNo').value = admin.bank.accNo;
@@ -670,6 +678,7 @@ function collectAdminFromForm(){
   admin.appTitle = document.getElementById('adminAppTitle').value || defaultAdmin.appTitle;
   admin.tagline = document.getElementById('adminTagline').value;
   admin.gstin = document.getElementById('adminGstin').value;
+  admin.regNo = document.getElementById('adminRegNo').value;
   admin.address = document.getElementById('adminAddress').value;
   admin.bank.accName = document.getElementById('adminBankAccName').value;
   admin.bank.accNo = document.getElementById('adminBankAccNo').value;
@@ -906,6 +915,7 @@ function buildInvoiceHTML(copyTag){
           <p class="co-name">${admin.appTitle}</p>
           <p class="co-tag">${admin.tagline}</p>
           ${admin.gstin?`<p class="co-meta">GSTIN: ${admin.gstin}</p>`:''}
+          ${admin.regNo?`<p class="co-meta">Reg. No: ${admin.regNo}</p>`:''}
         </div>
       </div>
       <div class="doc-title-block">
@@ -929,6 +939,7 @@ function buildInvoiceHTML(copyTag){
       <div class="info-box">
         <h4>From</h4>
         <p><strong>${admin.appTitle}</strong></p>
+        ${admin.regNo?`<p>Reg. No: ${admin.regNo}</p>`:''}
         ${admin.address?`<p>${admin.address.replace(/\n/g,'<br>')}</p>`:''}
         ${admin.phones.length?`<p>Ph: ${admin.phones.join(', ')}</p>`:''}
         ${admin.emails.length?`<p>Email: ${admin.emails.join(', ')}</p>`:''}
@@ -1061,6 +1072,7 @@ function buildProposalHTML(){
       <div>
         <p class="co-name">${admin.appTitle}</p>
         <p class="co-tag">${admin.tagline}</p>
+        ${admin.regNo?`<p class="co-meta">Reg. No: ${admin.regNo}</p>`:''}
       </div>
     </div>
     <div class="doc-title-block">
@@ -1130,6 +1142,7 @@ function renderLetterheadHeader(){
     <div>
       <p class="co-name">${admin.appTitle}</p>
       <p class="co-tag">${admin.tagline}</p>
+      ${admin.regNo?`<p class="co-reg">Reg. No: ${admin.regNo}</p>`:''}
     </div>`;
   document.getElementById('lhSignName').textContent = admin.appTitle;
 }
@@ -1139,9 +1152,13 @@ function renderLetterheadFooter(){
   if(document.getElementById('lhShowPhone').checked && admin.phones.length) parts.push('Ph: '+admin.phones.join(', '));
   if(document.getElementById('lhShowEmail').checked && admin.emails.length) parts.push('Email: '+admin.emails.join(', '));
   if(document.getElementById('lhShowWebsite').checked && admin.websites.length) parts.push('Web: '+admin.websites.join(', '));
+  if(admin.regNo) parts.push('Reg. No: '+admin.regNo);
   document.getElementById('lhContactLine').innerHTML = parts.join(' &nbsp;|&nbsp; ');
+
+  const footnote = document.getElementById('lhFootnote');
+  footnote.style.display = document.getElementById('lhShowSocial').checked ? '' : 'none';
 }
-['lhShowPhone','lhShowEmail','lhShowAddress','lhShowWebsite'].forEach(id=>{
+['lhShowPhone','lhShowEmail','lhShowAddress','lhShowWebsite','lhShowSocial'].forEach(id=>{
   document.getElementById(id).addEventListener('change', renderLetterheadFooter);
 });
 
